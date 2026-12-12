@@ -10,16 +10,16 @@
 
 .page-transition-sweep {
   position: fixed;
-  inset: 0 auto 0 -30%;
-  width: 160%;
+  inset: -30% 0 auto;
+  height: 160%;
   z-index: 10000;
   /* Match the soft solar glow of the page background, with a dark core. */
   background:
     radial-gradient(ellipse at 35% 80%, var(--solar-2) 0%, var(--solar-1) 38%, transparent 70%),
     radial-gradient(ellipse at 75% 110%, var(--solar-3) 0%, var(--solar-2) 24%, transparent 60%),
     var(--page-bg);
-  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
   will-change: transform;
 }
 
@@ -32,13 +32,13 @@
 }
 
 @keyframes page-transition-cover {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 
 @keyframes page-transition-uncover {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
 }
 
 @keyframes page-transition-fade-in {
