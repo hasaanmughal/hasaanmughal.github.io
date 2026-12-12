@@ -127,8 +127,11 @@ function App() {
   const handleNavigation = (path, hash) => {
     if (pendingNavigation.current || transitionPhase !== 'idle') return;
 
+    const isEnteringAbout = path && canonicalPath(path) === '/about/' && normalizedPath !== '/about/';
+    const isReturningToHero = normalizedPath === '/about/' && path === '/' && (!hash || hash === '#hero');
+
     if (
-      path && canonicalPath(path) === '/about/' && normalizedPath !== '/about/' &&
+      (isEnteringAbout || isReturningToHero) &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
       pendingNavigation.current = path;
