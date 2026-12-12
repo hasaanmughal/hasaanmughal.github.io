@@ -1,11 +1,11 @@
 .page-transition-content--covering {
   opacity: 0;
-  transition: opacity 360ms ease;
+  transition: opacity 800ms ease;
   pointer-events: none;
 }
 
 .page-transition-content--revealing {
-  animation: page-transition-fade-in 650ms ease both;
+  animation: page-transition-fade-in 1200ms ease both;
 }
 
 .page-transition-sweep {
@@ -24,11 +24,11 @@
 }
 
 .page-transition-sweep--covering {
-  animation: page-transition-cover 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: page-transition-cover 1300ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
 .page-transition-sweep--revealing {
-  animation: page-transition-uncover 650ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: page-transition-uncover 1200ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
 @keyframes page-transition-cover {
