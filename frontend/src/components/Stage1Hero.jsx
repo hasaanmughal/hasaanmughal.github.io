@@ -10,7 +10,12 @@ const Stage1Hero = ({ heroReveal = 0 }) => {
           <span className="text-line text-line-mobile" aria-hidden="true">MUGHAL</span>
         </h1>
       </div>
-      <p className="hero-role mono-label">AI Engineer &amp; Full-Stack Developer</p>
+      <p
+        className={`hero-role mono-label${heroReveal > 0.01 ? ' hero-role--hidden' : ''}`}
+        aria-hidden={heroReveal > 0.01}
+      >
+        AI Engineer &amp; Full-Stack Developer
+      </p>
     </section>
   );
 };
