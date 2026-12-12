@@ -1,5 +1,4 @@
 import React from 'react';
-import { applySlashRule, applyGlyphInversion } from '../utils/textUtils';
 import StructuralNode from './StructuralNode';
 import PendulumBadge from './PendulumBadge';
 import './Stage4About.css';
@@ -17,9 +16,9 @@ const Stage4About = () => {
       <div className="about-safe safe-area">
         <StructuralNode size={14} color="#000" className="about-node" />
         <div className="about-title-block">
-          <h2 className="about-title display-text">
-            {applySlashRule('ABOUT')} {applyGlyphInversion('HASSAAN')}
-          </h2>
+          <h1 className="about-title display-text" aria-label="About Hassaan Mughal">
+            ABOUT HASSAAN
+          </h1>
           <div className="about-social-tier">
             <span className="social-label mono-label">DOWNLOAD RESUME</span>
             <a href="/hassaanmughal-resume.pdf" className="social-link" target="_blank" rel="noopener noreferrer" aria-label="Download resume">

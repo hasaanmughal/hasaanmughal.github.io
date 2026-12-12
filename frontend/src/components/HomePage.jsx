@@ -4,9 +4,9 @@ import Stage2Intro from './Stage2Intro';
 import Stage5Projects from './Stage5Projects';
 import Stage7Contact from './Stage7Contact';
 
-const HomePage = ({ heroRef, stage2Ref, stage6Ref, cloudState, heroReveal, onNavigate }) => {
+const HomePage = ({ heroRef, stage2Ref, cloudState, heroReveal, onNavigate }) => {
   return (
-    <main className="app-container wave-container" data-cloud-state={cloudState}>
+    <main id="main-content" tabIndex={-1} className="app-container wave-container" data-cloud-state={cloudState}>
       <div className="hero-glow-mask" aria-hidden="true">
         <div className="hero-glow">
           <div className="blob b1" />
@@ -23,9 +23,7 @@ const HomePage = ({ heroRef, stage2Ref, stage6Ref, cloudState, heroReveal, onNav
         <Stage2Intro />
       </div>
 
-      <div id="projects">
-        <Stage5Projects />
-      </div>
+      <Stage5Projects />
 
       <Stage7Contact onNavigate={onNavigate} />
     </main>

@@ -14,7 +14,7 @@ const AboutPage = ({ stage6Ref, onNavigate }) => {
           <div className="blob b3" />
         </div>
       </div>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Stage4About />
         <Stage3Bio />
         <div ref={stage6Ref}>

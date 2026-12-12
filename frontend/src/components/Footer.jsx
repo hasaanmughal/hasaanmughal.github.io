@@ -21,13 +21,13 @@ const Footer = ({ onNavigate }) => {
   };
 
   return (
-    <div className="footer-fluid" style={{ position: 'relative', zIndex: 10 }}>
+    <footer className="footer-fluid" style={{ position: 'relative', zIndex: 10 }}>
       <div className="footer-three-point safe-area">
         <span className="footer-copy mono-label">
           ©2026 {applyGlyphInversion('HASSAAN')}
         </span>
         <nav className="footer-nav">
-          <Link to="/about" className="footer-nav-link mono-label" onClick={handleNav('/about')}>
+          <Link to="/about/" className="footer-nav-link mono-label" aria-label="About Hassaan Mughal" onClick={handleNav('/about/')}>
             [ {applySlashRule('ABOUT ME')} ]
           </Link>
           <Link to="/#projects" className="footer-nav-link mono-label" onClick={handleNav('/', '#projects')}>
@@ -41,7 +41,7 @@ const Footer = ({ onNavigate }) => {
           BACK TO TOP
         </button>
       </div>
-    </div>
+    </footer>
   );
 };
 

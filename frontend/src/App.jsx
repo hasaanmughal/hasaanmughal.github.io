@@ -3,20 +3,10 @@ import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-
 import Navigation from './components/Navigation';
 import HomePage from './components/HomePage';
 import AboutPage from './components/AboutPage';
-import IntroOverlay from './components/IntroOverlay';
+import { SITE_URL, routeMeta, canonicalPath, structuredData } from './data/seo';
 import { useNavTheme } from './hooks/useNavTheme';
 import './index.css';
 
-const routeMeta = {
-  '/': {
-    title: 'Hassaan Mughal | AI Engineer & Full-Stack Developer',
-    description: 'Portfolio of Hassaan Mughal, an AI engineer and full-stack developer specializing in optimized MERN backends and high-impact web experiences.',
-  },
-  '/about': {
-    title: 'About Hassaan Mughal | AI Engineer & Full-Stack Developer',
-    description: 'Learn more about Hassaan Mughal, his education, skills, capabilities, and professional background.',
-  },
-};
 
 function App() {
   const heroRef = useRef(null);
@@ -28,7 +18,7 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const normalizedPath = useMemo(
-    () => location.pathname.replace(/\/+$|^$/, '/') || '/',
+    () => canonicalPath(location.pathname),
     [location.pathname],
   );
 
@@ -45,7 +35,6 @@ function App() {
         return;
       }
 
-      const heroRect = hero.getBoundingClientRect();
       const stage2Rect = stage2.getBoundingClientRect();
       const stage2Starts = stage2Rect.top <= window.innerHeight * 0.95;
 
@@ -64,7 +53,7 @@ function App() {
 
   useEffect(() => {
     const route = routeMeta[normalizedPath] || routeMeta['/'];
-    const canonicalUrl = `${window.location.origin}${normalizedPath}${location.hash || ''}`;
+    const canonicalUrl = `${SITE_URL}${normalizedPath}`;
 
     document.title = route.title;
 
@@ -105,40 +94,9 @@ function App() {
 
     const structuredDataTag = document.getElementById('structured-data');
     if (structuredDataTag) {
-      structuredDataTag.textContent = JSON.stringify({
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'Person',
-            name: 'Hassaan Mughal',
-            jobTitle: 'AI Engineer & Full-Stack Developer',
-            url: canonicalUrl,
-            sameAs: [
-              'https://github.com/cookhassaanmughal',
-              'https://www.linkedin.com/in/hassaan-mughal-605603249/',
-              'https://www.instagram.com/hasaannmughal/',
-              'https://x.com/hassaanmughal_',
-            ],
-            description: route.description,
-          },
-          {
-            '@type': 'WebSite',
-            name: 'Hassaan Mughal Portfolio',
-            url: canonicalUrl,
-            about: {
-              '@type': 'Person',
-              name: 'Hassaan Mughal',
-            },
-            potentialAction: {
-              '@type': 'SearchAction',
-              target: `${window.location.origin}/?q={search_term_string}`,
-              'query-input': 'required name=search_term_string',
-            },
-          },
-        ],
-      });
+      structuredDataTag.textContent = JSON.stringify(structuredData(normalizedPath));
     }
-  }, [location.pathname, location.hash, routeMeta]);
+  }, [normalizedPath]);
 
   const handleNavigation = (path, hash) => {
     if (path) {
@@ -161,7 +119,7 @@ function App() {
 
   return (
     <>
-      <IntroOverlay />
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navigation
         navMode={mode}
         route="/"
@@ -177,7 +135,7 @@ function App() {
           }
         />
         <Route
-          path="/about/*"
+          path="/about"
           element={<AboutPage stage6Ref={stage6Ref} onNavigate={handleNavigation} />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />

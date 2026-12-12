@@ -6,11 +6,12 @@
   "homepage": "https://hasaanmughal.github.io",
   "scripts": {
     "dev": "vite",
-    "build": "npx vite build && node -e \"require('fs').copyFileSync('dist/index.html', 'dist/404.html')\"",
+    "build": "vite build && node scripts/prerender.mjs && node scripts/check-seo.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "check:seo": "node scripts/check-seo.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.42.0",

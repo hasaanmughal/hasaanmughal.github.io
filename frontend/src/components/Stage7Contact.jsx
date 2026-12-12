@@ -1,11 +1,10 @@
 import React from 'react';
-import { applySlashRule, applyGlyphInversion } from '../utils/textUtils';
 import StructuralNode from './StructuralNode';
 import Footer from './Footer';
 import './Stage7Contact.css';
 
 const SOCIAL = {
-  github: 'https://github.com/cookhassaanmughal',
+  github: 'https://github.com/hasaanmughal',
   linkedin: 'https://www.linkedin.com/in/hassaan-mughal-605603249/',
 };
 

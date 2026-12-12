@@ -38,6 +38,7 @@ const ProjectCard = ({ project }) => {
       ) : (
         <h3 className="project-card__title title-text">{project.title}</h3>
       )}
+      {project.description && <p className="project-card__description">{project.description}</p>}
     </article>
   );
 };

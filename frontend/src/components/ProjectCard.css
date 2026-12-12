@@ -4,6 +4,13 @@
   gap: 1.25rem;
 }
 
+.project-card__description {
+  color: var(--page-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 60ch;
+}
+
 .project-card {
   position: relative;
   aspect-ratio: 4 / 3;

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { createPendulumEngine } from '../physics/pendulumEngine';
 import './PendulumBadge.css';
 
 const PendulumBadge = () => {
@@ -36,11 +35,21 @@ const PendulumBadge = () => {
     const container = containerRef.current;
     if (!container) return;
 
+    let disposed = false;
+    let visible = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !engineRef.current) {
-          engineRef.current = createPendulumEngine(container, setState);
-        } else if (!entry.isIntersecting && engineRef.current) {
+        visible = entry.isIntersecting;
+        if (visible && !engineRef.current) {
+          // Load the physics library only when the About-page badge is visible.
+          import('../physics/pendulumEngine').then(({ createPendulumEngine }) => {
+            if (!disposed && visible && !engineRef.current) {
+              engineRef.current = createPendulumEngine(container, setState);
+            }
+          }).catch(() => {
+            if (!disposed) setStaticMode(true);
+          });
+        } else if (!visible && engineRef.current) {
           engineRef.current.destroy();
           engineRef.current = null;
         }
@@ -101,6 +110,7 @@ const PendulumBadge = () => {
     document.addEventListener('mouseup', handlePointerUp);
 
     return () => {
+      disposed = true;
       observer.disconnect();
       container.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);

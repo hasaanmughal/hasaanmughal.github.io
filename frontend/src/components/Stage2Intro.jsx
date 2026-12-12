@@ -6,9 +6,10 @@ import './Stage2Intro.css';
 
 /** Detect mobile once on mount (≤768 px). */
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
+    setIsMobile(mq.matches);
     const handler = (e) => setIsMobile(e.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
@@ -68,23 +69,23 @@ const Stage2Intro = () => {
 
       <div className="intro-grid">
         <div className="intro-left-col">
-          <SectionLabel>INTRO</SectionLabel>
+          <SectionLabel as="h2">AI &amp; FULL-STACK DEVELOPMENT</SectionLabel>
         </div>
         <div className="intro-right-col">
           <StructuralNode size={14} color="#000000" className="intro-node" />
-          <motion.h2
+          <motion.p
             className="intro-headline title-text"
-            initial={{ opacity: 0, y: isMobile ? 12 : 30 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.01, margin: "0px 0px -50px 0px" }}
             transition={{ duration: isMobile ? 0.25 : 0.5, ease: [0.25, 0.1, 0.25, 1.0] }}
           >
             Experienced software engineer and MERN stack enthusiast, adept at crafting efficient, user-friendly web applications. Eager to learn and stay updated with the latest industry trends. Skilled in full-stack development, collaborating with cross-functional teams to deliver high-quality products. Seeking new opportunities for professional growth and contribution to company success.
-          </motion.h2>
+          </motion.p>
           <div className="intro-divider" />
           <motion.div
             className="intro-stats"
-            initial={{ opacity: 0, y: isMobile ? 10 : 20 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.01, margin: "0px 0px -50px 0px" }}
             transition={{ duration: isMobile ? 0.25 : 0.5, ease: [0.25, 0.1, 0.25, 1.0] }}

@@ -8,9 +8,10 @@ import './Stage5Projects.css';
 
 /** Detect mobile once on mount (≤68px). */
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
+    setIsMobile(mq.matches);
     const handler = (e) => setIsMobile(e.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
@@ -19,16 +20,14 @@ function useIsMobile() {
 }
 
 const Stage5Projects = () => {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [projects, setProjects] = useState(fallbackProjects);
   const [activeCategory, setActiveCategory] = useState(null);
   const isMobile = useIsMobile();
 
   useEffect(() => {
     fetchProjects()
       .then((data) => setProjects(data.length ? data : fallbackProjects))
-      .catch(() => setProjects(fallbackProjects))
-      .finally(() => setLoading(false));
+      .catch(() => setProjects(fallbackProjects));
   }, []);
 
   const normalizedProjects = projects.map((project) => {
@@ -59,6 +58,7 @@ const Stage5Projects = () => {
               <button
                 type="button"
                 className={`projects-cat mono-label ${activeCategory === cat ? 'projects-cat--active' : ''}`}
+                aria-pressed={activeCategory === cat}
                 onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
               >
                 {cat}
@@ -69,21 +69,17 @@ const Stage5Projects = () => {
       </div>
 
       <div className="projects-grid safe-area">
-        {loading ? (
-          <p className="projects-loading mono-label">LOADING PROJECTS...</p>
-        ) : (
-          filtered.map((project, i) => (
+        {filtered.map((project, i) => (
             <motion.div
               key={project._id || project.title}
-              initial={{ opacity: 0, y: isMobile ? 12 : 30 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.01, margin: "0px 0px -50px 0px" }}
               transition={{ duration: isMobile ? 0.25 : 0.4, delay: isMobile ? 0 : i * 0.08 }}
             >
               <ProjectCard project={project} />
             </motion.div>
-          ))
-        )}
+          ))}
       </div>
     </section>
   );

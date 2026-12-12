@@ -8,9 +8,10 @@ import './Stage3Bio.css';
 
 /** Detect mobile once on mount (≤68 px). */
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
+    setIsMobile(mq.matches);
     const handler = (e) => setIsMobile(e.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
@@ -28,13 +29,13 @@ const Stage3Bio = () => {
     <section className="stage-3-bio section-transition-contrast">
       <motion.div
         className="bio-row bio-row--white"
-        initial={{ opacity: 0, y: isMobile ? 12 : 30 }}
+        initial={false}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.01, margin: "0px 0px -50px 0px" }}
         transition={{ duration: isMobile ? 0.25 : 0.4 }}
       >
         <div className="bio-grid">
-          <SectionLabel>INTRODUCTION</SectionLabel>
+          <SectionLabel as="h2">INTRODUCTION</SectionLabel>
           <p className="bio-intro-text body-text">
             {beforeQuote}
             {highlightedQuote ? (
@@ -49,19 +50,19 @@ const Stage3Bio = () => {
 
       <motion.div
         className="bio-row bio-row--gray"
-        initial={{ opacity: 0, y: isMobile ? 12 : 30 }}
+        initial={false}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.01, margin: "0px 0px -50px 0px" }}
         transition={{ duration: isMobile ? 0.25 : 0.4 }}
       >
         <div className="bio-grid">
-          <SectionLabel>EDUCATION</SectionLabel>
+          <SectionLabel as="h2">EDUCATION</SectionLabel>
           <div className="education-row">
             {education.map((item) => (
               <motion.div
                 key={item.id}
                 className="education-card"
-                initial={{ opacity: 0, y: isMobile ? 8 : 15 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.01 }}
                 transition={{ duration: isMobile ? 0.2 : 0.4 }}
@@ -88,13 +89,13 @@ const Stage3Bio = () => {
 
       <motion.div
         className="bio-row bio-row--white"
-        initial={{ opacity: 0, y: isMobile ? 12 : 30 }}
+        initial={false}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.01, margin: "0px 0px -50px 0px" }}
         transition={{ duration: isMobile ? 0.25 : 0.4 }}
       >
         <div className="bio-grid">
-          <SectionLabel>BACKSTORY</SectionLabel>
+          <SectionLabel as="h2">BACKSTORY</SectionLabel>
           <div className="registry">
             <div className="registry-labels">
               {backstory.map((row) => (
@@ -115,13 +116,13 @@ const Stage3Bio = () => {
 
       <motion.div
         className="bio-row bio-row--gray"
-        initial={{ opacity: 0, y: isMobile ? 12 : 30 }}
+        initial={false}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.01, margin: "0px 0px -50px 0px" }}
         transition={{ duration: isMobile ? 0.25 : 0.4 }}
       >
         <div className="bio-grid">
-          <SectionLabel>SKILLS</SectionLabel>
+          <SectionLabel as="h2">SKILLS</SectionLabel>
           <div className="skills-block">
             {skills.map((skill) => (
               <div key={skill.name} className="skill-row">

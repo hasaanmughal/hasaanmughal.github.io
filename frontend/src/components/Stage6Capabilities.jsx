@@ -8,9 +8,10 @@ import './Stage6Capabilities.css';
 
 /** Detect mobile once on mount (≤768 px). */
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
+    setIsMobile(mq.matches);
     const handler = (e) => setIsMobile(e.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
@@ -79,7 +80,7 @@ const Stage6Capabilities = () => {
         <div className="stage-6-grid-lines" aria-hidden="true" />
         <motion.div
           className="stage-6-layout"
-          initial={{ opacity: 0, y: isMobile ? 12 : 30 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.01, margin: "0px 0px -50px 0px" }}
           transition={{ duration: isMobile ? 0.25 : 0.4 }}

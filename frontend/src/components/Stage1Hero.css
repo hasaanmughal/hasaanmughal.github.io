@@ -137,3 +137,5 @@
     display: none;
   }
 }
+.hero-role { position: absolute; left: 1rem; right: 1rem; top: calc(50% + clamp(5rem, 8vw, 11rem)); z-index: 2; text-align: center; color: var(--page-text); font-size: clamp(0.75rem, 1.5vw, 1rem); letter-spacing: 0.08em; }
+@media (max-width: 768px) { .hero-role { top: calc(50% + 7rem); } }
