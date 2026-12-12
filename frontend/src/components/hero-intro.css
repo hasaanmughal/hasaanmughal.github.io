@@ -3,6 +3,7 @@
   --intro-width: clamp(24px, 6vw, 40px);
   --intro-height: calc(var(--intro-width) * 0.27);
   --intro-start-scale: 0.03;
+  --intro-frame-bg: #0b090d;
   --intro-ease: cubic-bezier(0.76, 0, 0.24, 1);
   --intro-inset: calc((100% - var(--intro-height)) / 2)
                  calc((100% - var(--intro-width)) / 2);
@@ -28,9 +29,13 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: #0b090d;
+  background: var(--intro-frame-bg);
   border-radius: 0;
   animation: intro-expand var(--intro-duration) var(--intro-ease) both;
+}
+
+[data-theme="light"] .hero-intro {
+  --intro-frame-bg: var(--page-bg);
 }
 
 .hero-intro__wordmark {
