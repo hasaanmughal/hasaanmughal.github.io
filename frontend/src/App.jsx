@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useLayoutEffect, useMemo } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import HomePage from './components/HomePage';
@@ -6,6 +6,7 @@ import AboutPage from './components/AboutPage';
 import { SITE_URL, routeMeta, canonicalPath, structuredData } from './data/seo';
 import { useNavTheme } from './hooks/useNavTheme';
 import './index.css';
+import './components/PageTransition.css';
 
 
 function App() {
@@ -17,6 +18,8 @@ function App() {
   const { mode } = useNavTheme({ hero: heroRef, stage6: stage6Ref });
   const navigate = useNavigate();
   const location = useLocation();
+  const [transitionPhase, setTransitionPhase] = useState('idle');
+  const pendingNavigation = useRef(null);
   const normalizedPath = useMemo(
     () => canonicalPath(location.pathname),
     [location.pathname],
@@ -98,7 +101,33 @@ function App() {
     }
   }, [normalizedPath]);
 
+  useLayoutEffect(() => {
+    if (transitionPhase === 'revealing') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
+  }, [transitionPhase]);
+
+  // Cancel a pending sweep if browser history changes the route underneath it.
+  useEffect(() => {
+    if (pendingNavigation.current) {
+      pendingNavigation.current = null;
+      setTransitionPhase('idle');
+    }
+  }, [location.key]);
+
   const handleNavigation = (path, hash) => {
+    if (pendingNavigation.current || transitionPhase !== 'idle') return;
+
+    if (
+      path && canonicalPath(path) === '/about/' && normalizedPath !== '/about/' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      pendingNavigation.current = path;
+      setTransitionPhase('covering');
+      return;
+    }
+
     if (path) {
       navigate(path);
     }
@@ -115,10 +144,26 @@ function App() {
     }, 50);
   };
 
+  const handleSweepEnd = (event) => {
+    if (event.target !== event.currentTarget) return;
+
+    if (transitionPhase === 'covering' && pendingNavigation.current) {
+      const path = pendingNavigation.current;
+      pendingNavigation.current = null;
+      navigate(path);
+      setHeroReveal(0);
+      setScrollProgress(0);
+      setTransitionPhase('revealing');
+    } else if (transitionPhase === 'revealing') {
+      setTransitionPhase('idle');
+    }
+  };
+
   const cloudState = scrollProgress < 0.3 ? 'hero' : scrollProgress < 0.7 ? 'canvas' : 'contact';
 
   return (
     <>
+      <div className={`page-transition-content page-transition-content--${transitionPhase}`} inert={transitionPhase === 'covering'}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navigation
         navMode={mode}
@@ -140,6 +185,14 @@ function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </div>
+      {transitionPhase !== 'idle' && (
+        <div
+          className={`page-transition-sweep page-transition-sweep--${transitionPhase}`}
+          aria-hidden="true"
+          onAnimationEnd={handleSweepEnd}
+        />
+      )}
     </>
   );
 }
