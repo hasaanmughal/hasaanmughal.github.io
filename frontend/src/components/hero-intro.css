@@ -1,0 +1,91 @@
+.hero-intro {
+  --intro-duration: 4.2s;
+  --intro-width: clamp(24px, 6vw, 40px);
+  --intro-height: calc(var(--intro-width) * 0.27);
+  --intro-start-scale: 0.03;
+  --intro-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --intro-inset: calc((100% - var(--intro-height)) / 2)
+                 calc((100% - var(--intro-width)) / 2);
+
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  overflow: hidden;
+  pointer-events: none;
+  background: #000;
+  animation: intro-fade var(--intro-duration) linear both;
+}
+
+.hero-intro__size {
+  position: absolute;
+  width: var(--intro-width);
+  height: var(--intro-height);
+  visibility: hidden;
+}
+
+.hero-intro__frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b090d;
+  border-radius: 0;
+  animation: intro-expand var(--intro-duration) var(--intro-ease) both;
+}
+
+.hero-intro__wordmark {
+  width: max-content;
+  animation: intro-scale var(--intro-duration) var(--intro-ease) both;
+}
+
+.hero-intro__typing {
+  animation: intro-type var(--intro-duration) steps(1, end) both;
+}
+
+/* Only reset positioning; all heading typography and artwork come from the hero. */
+.hero-intro__wordmark .hero-name {
+  position: static;
+  top: auto;
+  left: auto;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+
+.hero-intro[data-loading],
+.hero-intro[data-loading] .hero-intro__frame,
+.hero-intro[data-loading] .hero-intro__wordmark,
+.hero-intro[data-loading] .hero-intro__typing {
+  animation-play-state: paused;
+}
+
+/* Fallback cuts are replaced with measured font boundaries before playback. */
+@keyframes intro-type {
+  0% { clip-path: inset(0 0 0 100%); }
+  9% { clip-path: inset(0 0 0 var(--intro-cut-6, 83.6%)); }
+  13% { clip-path: inset(0 0 0 var(--intro-cut-5, 69.2%)); }
+  17% { clip-path: inset(0 0 0 var(--intro-cut-4, 55.5%)); }
+  21% { clip-path: inset(0 0 0 var(--intro-cut-3, 43.6%)); }
+  25% { clip-path: inset(0 0 0 var(--intro-cut-2, 31.1%)); }
+  29% { clip-path: inset(0 0 0 var(--intro-cut-1, 16.4%)); }
+  33%, 100% { clip-path: inset(0); }
+}
+
+@keyframes intro-expand {
+  0%, 37% { clip-path: inset(var(--intro-inset)); }
+  82%, 100% { clip-path: inset(0); }
+}
+
+@keyframes intro-scale {
+  0%, 37% { transform: scale(var(--intro-start-scale)); }
+  82%, 100% { transform: scale(1); }
+}
+
+@keyframes intro-fade {
+  0%, 84% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro { display: none; }
+}

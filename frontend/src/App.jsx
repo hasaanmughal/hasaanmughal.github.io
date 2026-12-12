@@ -1,8 +1,9 @@
-import React, { useRef, useState, useEffect, useLayoutEffect, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import HomePage from './components/HomePage';
 import AboutPage from './components/AboutPage';
+import HeroIntro from './components/HeroIntro';
 import { SITE_URL, routeMeta, canonicalPath, structuredData } from './data/seo';
 import { useNavTheme } from './hooks/useNavTheme';
 import './index.css';
@@ -24,6 +25,13 @@ function App() {
     () => canonicalPath(location.pathname),
     [location.pathname],
   );
+  const initialLocationKey = useRef(location.key);
+  const [showHeroIntro, setShowHeroIntro] = useState(() => location.pathname === '/');
+  const finishHeroIntro = useCallback(() => setShowHeroIntro(false), []);
+
+  useEffect(() => {
+    if (location.key !== initialLocationKey.current) finishHeroIntro();
+  }, [location.key, finishHeroIntro]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -163,6 +171,13 @@ function App() {
 
   return (
     <>
+      {showHeroIntro && normalizedPath === '/' && (
+        <HeroIntro onComplete={finishHeroIntro}>
+          <div className="hero-name">
+            <span className="text-line">HASSAAN</span>
+          </div>
+        </HeroIntro>
+      )}
       <div className={`page-transition-content page-transition-content--${transitionPhase}`} inert={transitionPhase === 'covering'}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navigation
