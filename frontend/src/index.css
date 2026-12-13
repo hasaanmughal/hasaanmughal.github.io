@@ -386,6 +386,10 @@ body {
 :focus-visible { outline: 3px solid #52cafa; outline-offset: 5px; }
 .not-found { max-width: 48rem; margin: 20vh auto; padding: 2rem; line-height: 1.8; }
 .not-found a { color: #52cafa; }
+/* Restore the original browser scrolling behavior on mobile and touch devices. */
+@media (max-width: 768px), (hover: none), (pointer: coarse) {
+  html, body { scroll-behavior: smooth; }
+}
 @media (prefers-reduced-motion: reduce) {
   html, body { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

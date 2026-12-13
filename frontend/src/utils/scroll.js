@@ -4,6 +4,8 @@ import { ScrollSmoother } from 'gsap/ScrollSmoother';
 
 export { gsap, ScrollTrigger, ScrollSmoother };
 export const SCROLL_UPDATE = 'portfolio:scroll';
+export const DESKTOP_VIEWPORT_QUERY = '(min-width: 769px) and (hover: hover) and (pointer: fine)';
+export const DESKTOP_SCROLL_QUERY = `${DESKTOP_VIEWPORT_QUERY} and (prefers-reduced-motion: no-preference)`;
 
 export function registerScrollPlugins() {
   gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -11,6 +13,10 @@ export function registerScrollPlugins() {
 
 export function getScrollTop() {
   return ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
+}
+
+export function refreshScrollLayout() {
+  if (ScrollSmoother.get()) ScrollTrigger.refresh();
 }
 
 export function scrollToTarget(target = 0, smooth = true) {

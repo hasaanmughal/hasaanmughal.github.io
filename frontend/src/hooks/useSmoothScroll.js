@@ -1,9 +1,8 @@
 import { useLayoutEffect } from 'react';
-import { gsap, registerScrollPlugins, ScrollSmoother, ScrollTrigger, SCROLL_UPDATE } from '../utils/scroll';
+import { gsap, registerScrollPlugins, ScrollSmoother, refreshScrollLayout, SCROLL_UPDATE, DESKTOP_SCROLL_QUERY } from '../utils/scroll';
 
 export function useSmoothScroll(wrapperRef, contentRef, route) {
   useLayoutEffect(() => {
-    registerScrollPlugins();
     const media = gsap.matchMedia();
     let disposed = false;
     let refreshTimeout;
@@ -11,7 +10,8 @@ export function useSmoothScroll(wrapperRef, contentRef, route) {
 
     // Keep phones and tablets on native scrolling, with no transformed wrapper
     // or delay between a finger gesture and the content moving.
-    media.add('(min-width: 769px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    media.add(DESKTOP_SCROLL_QUERY, () => {
+      registerScrollPlugins();
       const smoother = ScrollSmoother.create({
         wrapper: wrapperRef.current,
         content: contentRef.current,
@@ -33,7 +33,7 @@ export function useSmoothScroll(wrapperRef, contentRef, route) {
     const refresh = () => {
       clearTimeout(refreshTimeout);
       refreshTimeout = setTimeout(() => {
-        ScrollTrigger.refresh();
+        refreshScrollLayout();
         publish();
       }, 150);
     };

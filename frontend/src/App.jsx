@@ -8,7 +8,7 @@ import PageBackground from './components/PageBackground';
 import { SITE_URL, routeMeta, canonicalPath, structuredData } from './data/seo';
 import { useNavTheme } from './hooks/useNavTheme';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
-import { getScrollTop, scrollToTarget, ScrollTrigger, SCROLL_UPDATE } from './utils/scroll';
+import { getScrollTop, scrollToTarget, refreshScrollLayout, SCROLL_UPDATE } from './utils/scroll';
 import './index.css';
 import './components/PageTransition.css';
 
@@ -127,7 +127,7 @@ function App() {
     const request = pendingScroll.current;
     pendingScroll.current = null;
     if (request !== null || location.hash) {
-      ScrollTrigger.refresh();
+      refreshScrollLayout();
       scrollToTarget(request ?? location.hash, Boolean(request));
     }
   }, [location.key, location.hash]);

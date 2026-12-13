@@ -158,31 +158,8 @@
   }
 }
 
-/* Reserve room for the compact hero wordmark on mobile. */
+/* ── Mobile-only: strip all navbar entry & scroll animations ── */
 @media (max-width: 768px) {
-  .navigation__inner--spread {
-    padding: 16px;
-  }
-
-  .navigation--hero-collapsed .navigation__inner--spread {
-    padding-left: 112px;
-    gap: 8px;
-  }
-
-  .navigation--hero-collapsed .nav-link {
-    font-size: clamp(0.5rem, 2.15vw, 0.6rem);
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-
-  .navigation--hero-collapsed .nav-slot--end {
-    gap: 6px;
-  }
-
-  .navigation--hero-collapsed .theme-toggle-btn {
-    padding: 4px;
-  }
-
   /* Disable slot sliding transitions — nav stays static */
   .navigation--hero-collapsed .nav-slot {
     transition: none !important;
