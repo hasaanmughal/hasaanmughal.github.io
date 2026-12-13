@@ -4,8 +4,11 @@ import Navigation from './components/Navigation';
 import HomePage from './components/HomePage';
 import AboutPage from './components/AboutPage';
 import HeroIntro from './components/HeroIntro';
+import PageBackground from './components/PageBackground';
 import { SITE_URL, routeMeta, canonicalPath, structuredData } from './data/seo';
 import { useNavTheme } from './hooks/useNavTheme';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { getScrollTop, scrollToTarget, ScrollTrigger, SCROLL_UPDATE } from './utils/scroll';
 import './index.css';
 import './components/PageTransition.css';
 
@@ -14,7 +17,10 @@ function App() {
   const heroRef = useRef(null);
   const stage2Ref = useRef(null);
   const stage6Ref = useRef(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const smoothWrapperRef = useRef(null);
+  const smoothContentRef = useRef(null);
+  const pendingScroll = useRef(null);
+  const [cloudState, setCloudState] = useState('hero');
   const [heroReveal, setHeroReveal] = useState(0);
   const { mode } = useNavTheme({ hero: heroRef, stage6: stage6Ref });
   const navigate = useNavigate();
@@ -25,6 +31,7 @@ function App() {
     () => canonicalPath(location.pathname),
     [location.pathname],
   );
+  useSmoothScroll(smoothWrapperRef, smoothContentRef, normalizedPath);
   const initialLocationKey = useRef(location.key);
   const [showHeroIntro, setShowHeroIntro] = useState(() => location.pathname === '/');
   const finishHeroIntro = useCallback(() => setShowHeroIntro(false), []);
@@ -36,8 +43,8 @@ function App() {
   useEffect(() => {
     const handleScroll = () => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const nextProgress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-      setScrollProgress(nextProgress);
+      const nextProgress = maxScroll > 0 ? getScrollTop() / maxScroll : 0;
+      setCloudState(nextProgress < 0.3 ? 'hero' : nextProgress < 0.7 ? 'canvas' : 'contact');
 
       const hero = heroRef.current;
       const stage2 = stage2Ref.current;
@@ -53,14 +60,14 @@ function App() {
     };
 
     handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener(SCROLL_UPDATE, handleScroll);
     window.addEventListener('resize', handleScroll);
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener(SCROLL_UPDATE, handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [normalizedPath]);
 
   useEffect(() => {
     const route = routeMeta[normalizedPath] || routeMeta['/'];
@@ -111,10 +118,19 @@ function App() {
 
   useLayoutEffect(() => {
     if (transitionPhase === 'revealing') {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      scrollToTarget(0, false);
       document.getElementById('main-content')?.focus({ preventScroll: true });
     }
   }, [transitionPhase]);
+
+  useLayoutEffect(() => {
+    const request = pendingScroll.current;
+    pendingScroll.current = null;
+    if (request !== null || location.hash) {
+      ScrollTrigger.refresh();
+      scrollToTarget(request ?? location.hash, Boolean(request));
+    }
+  }, [location.key, location.hash]);
 
   // Cancel a pending sweep if browser history changes the route underneath it.
   useEffect(() => {
@@ -139,20 +155,12 @@ function App() {
       return;
     }
 
-    if (path) {
+    if (path && canonicalPath(path) !== normalizedPath) {
+      pendingScroll.current = hash || 0;
       navigate(path);
+    } else {
+      scrollToTarget(hash || 0);
     }
-
-    setTimeout(() => {
-      if (hash) {
-        const target = document.querySelector(hash);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' });
-        }
-      } else if (path) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }, 50);
   };
 
   const handleSweepEnd = (event) => {
@@ -163,14 +171,12 @@ function App() {
       pendingNavigation.current = null;
       navigate(path);
       setHeroReveal(0);
-      setScrollProgress(0);
+      setCloudState('hero');
       setTransitionPhase('revealing');
     } else if (transitionPhase === 'revealing') {
       setTransitionPhase('idle');
     }
   };
-
-  const cloudState = scrollProgress < 0.3 ? 'hero' : scrollProgress < 0.7 ? 'canvas' : 'contact';
 
   return (
     <>
@@ -182,27 +188,37 @@ function App() {
         </HeroIntro>
       )}
       <div className={`page-transition-content page-transition-content--${transitionPhase}`} inert={transitionPhase === 'covering'}>
-      <a className="skip-link" href="#main-content">Skip to main content</a>
-      <Navigation
-        navMode={mode}
-        route="/"
-        heroReveal={heroReveal}
-        onNavigate={handleNavigation}
-      />
+        <PageBackground />
+        <div id="viewport-layer" />
+        <a className="skip-link" href="#main-content" onClick={event => {
+          event.preventDefault();
+          scrollToTarget('#main-content');
+          document.getElementById('main-content')?.focus({ preventScroll: true });
+        }}>Skip to main content</a>
+        <Navigation
+          navMode={mode}
+          route="/"
+          heroReveal={heroReveal}
+          onNavigate={handleNavigation}
+        />
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <HomePage heroRef={heroRef} stage2Ref={stage2Ref} stage6Ref={stage6Ref} cloudState={cloudState} heroReveal={heroReveal} onNavigate={handleNavigation} />
-          }
-        />
-        <Route
-          path="/about"
-          element={<AboutPage stage6Ref={stage6Ref} onNavigate={handleNavigation} />}
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+        <div id="smooth-wrapper" ref={smoothWrapperRef}>
+          <div id="smooth-content" ref={smoothContentRef}>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <HomePage heroRef={heroRef} stage2Ref={stage2Ref} stage6Ref={stage6Ref} cloudState={cloudState} heroReveal={heroReveal} onNavigate={handleNavigation} />
+                }
+              />
+              <Route
+                path="/about"
+                element={<AboutPage stage6Ref={stage6Ref} onNavigate={handleNavigation} />}
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </div>
       </div>
       {transitionPhase !== 'idle' && (
         <div

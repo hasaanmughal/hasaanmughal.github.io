@@ -7,14 +7,6 @@ import Stage7Contact from './Stage7Contact';
 const HomePage = ({ heroRef, stage2Ref, cloudState, heroReveal, onNavigate }) => {
   return (
     <main id="main-content" tabIndex={-1} className="app-container wave-container" data-cloud-state={cloudState}>
-      <div className="hero-glow-mask" aria-hidden="true">
-        <div className="hero-glow">
-          <div className="blob b1" />
-          <div className="blob b2" />
-          <div className="blob b3" />
-        </div>
-      </div>
-
       <div ref={heroRef} id="hero">
         <Stage1Hero heroReveal={heroReveal} />
       </div>

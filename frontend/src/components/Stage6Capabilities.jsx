@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useTransform } from 'framer-motion';
+import { useSectionProgress } from '../hooks/useSectionProgress';
 import { capabilities } from '../data/capabilities';
 import { techStack } from '../data/techStack';
 import SectionLabel from './SectionLabel';
@@ -36,10 +37,7 @@ const Stage6Capabilities = () => {
   const ref = useRef(null);
   const isMobile = useIsMobile();
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'start center'],
-  });
+  const scrollYProgress = useSectionProgress(ref, 'top center');
 
   // On mobile: freeze parallax values to skip heavy scroll-scrubbing/repaint
   const waveOpacity = useTransform(

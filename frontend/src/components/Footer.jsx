@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { applySlashRule, applyGlyphInversion } from '../utils/textUtils';
 import './Stage7Contact.css';
+import { scrollToTarget } from '../utils/scroll';
 
 const SOCIAL = {
   linkedin: 'https://www.linkedin.com/in/hassaan-mughal-605603249/',
@@ -9,7 +10,7 @@ const SOCIAL = {
 
 const scrollToTop = (e) => {
   e.preventDefault();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  scrollToTarget(0);
 };
 
 const Footer = ({ onNavigate }) => {

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { getScrollTop, SCROLL_UPDATE } from '../utils/scroll';
 
 export function useNavTheme(sections) {
   const [state, setState] = useState({ mode: 'spread', theme: 'dark' });
@@ -7,7 +8,7 @@ export function useNavTheme(sections) {
 
   useEffect(() => {
     const compute = () => {
-      const scrollY = window.scrollY;
+      const scrollY = getScrollTop();
       const vh = window.innerHeight;
       const prev = stateRef.current.theme;
 
@@ -69,11 +70,11 @@ export function useNavTheme(sections) {
 
     compute();
     schedule();
-    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener(SCROLL_UPDATE, schedule);
     window.addEventListener('resize', schedule);
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-      window.removeEventListener('scroll', schedule);
+      window.removeEventListener(SCROLL_UPDATE, schedule);
       window.removeEventListener('resize', schedule);
     };
   }, [sections.hero, sections.stage6]);

@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useTransform } from 'framer-motion';
+import { useSectionProgress } from '../hooks/useSectionProgress';
 import SectionLabel from './SectionLabel';
 import StructuralNode from './StructuralNode';
 import './Stage2Intro.css';
@@ -21,16 +22,13 @@ const Stage2Intro = () => {
   const ref = useRef(null);
   const isMobile = useIsMobile();
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'start start'],
-  });
+  const scrollYProgress = useSectionProgress(ref);
 
-  // On mobile, freeze parallax values so the sticky strip doesn't scrub
-  const stripHeight = useTransform(
+  // Clip within a stable height so section anchors don't move during scrolling.
+  const stripClip = useTransform(
     scrollYProgress,
     [0, 1],
-    isMobile ? ['0vh', '0vh'] : ['15vh', '0vh']
+    isMobile ? ['inset(0 0 100% 0)', 'inset(0 0 100% 0)'] : ['inset(0 0 0% 0)', 'inset(0 0 100% 0)']
   );
   const stripOpacity = useTransform(
     scrollYProgress,
@@ -44,7 +42,7 @@ const Stage2Intro = () => {
       {!isMobile && (
         <motion.div
           className="s2-sticky-strip"
-          style={{ height: stripHeight, opacity: stripOpacity }}
+          style={{ clipPath: stripClip, opacity: stripOpacity }}
         >
           <div className="s2-cloud-container">
             <motion.div

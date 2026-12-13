@@ -57,7 +57,7 @@ body {
   background-color: var(--page-bg);
   color: var(--page-text);
   overflow-x: hidden;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-overflow-scrolling: touch;
   transition: background-color 0.7s ease, color 0.7s ease, border-color 0.7s ease;
 }
@@ -66,7 +66,7 @@ body {
   width: 100%;
   position: relative;
   isolation: isolate;
-  background: var(--page-bg);
+  background: transparent;
   transition: background-color 0.7s ease;
 }
 
@@ -77,9 +77,36 @@ body {
   position: relative;
   width: 100%;
   min-height: 100vh;   /* ensures the wave wrapper covers at least the full viewport height */
-  background: var(--page-bg);
+  background: transparent;
   isolation: isolate;
   transition: background-color 0.7s ease;
+}
+
+#smooth-wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100vh;
+}
+
+#smooth-content {
+  width: 100%;
+  overflow: visible;
+}
+
+#viewport-layer {
+  display: contents;
+}
+
+/* Fixed scenery stays outside ScrollSmoother's transformed content. */
+.page-background.hero-glow-mask {
+  position: fixed;
+  -webkit-mask-size: 100% var(--wave-cycle);
+  mask-size: 100% var(--wave-cycle);
+  -webkit-mask-position: 0 var(--background-scroll, 0px);
+  mask-position: 0 var(--background-scroll, 0px);
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
 }
 
 /* The glow layer: blurred, sticky in viewport as user scrolls */
@@ -96,8 +123,7 @@ body {
   will-change: transform;
 }
 
-/* This second layer carries the repeating mask down the FULL page height,
-   sitting absolutely within .wave-container (which is as tall as the page) */
+/* The fixed page background shifts this repeating mask with the rendered scroll. */
 .hero-glow-mask {
   position: absolute;
   inset: 0;
