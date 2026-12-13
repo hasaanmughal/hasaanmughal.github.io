@@ -9,12 +9,14 @@ export function useSmoothScroll(wrapperRef, contentRef, route) {
     let refreshTimeout;
     const publish = () => window.dispatchEvent(new Event(SCROLL_UPDATE));
 
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    // Keep phones and tablets on native scrolling, with no transformed wrapper
+    // or delay between a finger gesture and the content moving.
+    media.add('(min-width: 769px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
       const smoother = ScrollSmoother.create({
         wrapper: wrapperRef.current,
         content: contentRef.current,
         smooth: 0.9,
-        smoothTouch: 0.1,
+        smoothTouch: false,
         effects: false,
         onUpdate: publish,
         onStop: publish,
