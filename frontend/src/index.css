@@ -62,6 +62,19 @@ body {
   transition: background-color 0.7s ease, color 0.7s ease, border-color 0.7s ease;
 }
 
+/* Hide the desktop page scrollbar without disabling native scrolling. */
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: 0;
+  }
+}
+
 .app-container {
   width: 100%;
   position: relative;
